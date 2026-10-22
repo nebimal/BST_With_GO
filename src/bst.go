@@ -1,10 +1,5 @@
 package main
 
-import (
-	"fmt"
-	"strings"
-)
-
 type Node struct {
 	val int
 	left *Node
@@ -36,20 +31,17 @@ func Transverse(root *Node, acc *[]int) {
 	Transverse(root.right, acc)
 }
 
-func generateHash(root *Node) (string) {
+func generateHash(root *Node) (int) {
 	
 	var values []int
 	Transverse(root, &values)
 	
-	// Convert slice of ints to a comma-separated string hash
-	var sb strings.Builder
-	for i, v := range values {
-		if i > 0 {
-			sb.WriteString(",")
-		}
-		sb.WriteString(fmt.Sprintf("%d", v))
+	hash := 1
+	for _, val := range values {
+		newValue := val + 2
+		hash = (hash * newValue + newValue) % 1000
 	}
-	return sb.String()
+	return hash
 }
 
 // AreIdentical recursively checks if two BST roots have the exact same structure and values

@@ -21,12 +21,12 @@ func argparse() (Config, bool) {
     inputPtr := flag.String("input", "", "input file path")
     flag.Parse()
 
-    if *hashPtr == 0 || *dataPtr == 0 || *compPtr == 0 || *inputPtr == "" {
+    if *compPtr == 0 || *inputPtr == "" {
         fmt.Println("Usage:")
-        fmt.Println("-hash-workers=<number of hash workers to hash BSTs>")
-        fmt.Println("-data-workers=<number of workers to update the map>")
-        fmt.Println("-comp-workers=<number of workers to do the comparisons>")
-        fmt.Println("-input=<file_name>")
+        fmt.Println("-hash-workers=<number of hash workers to hash BSTs> <optional>")
+        fmt.Println("-data-workers=<number of workers to update the map> <optional>")
+        fmt.Println("-comp-workers=<number of workers to do the comparisons> <required>")
+        fmt.Println("-input=<file_name> <requried>")
         return Config{}, false
     }
 
