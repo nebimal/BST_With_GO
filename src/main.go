@@ -2,84 +2,21 @@ package main
 
 import (
 	"fmt"
-	"sync"
-	"time"
 )
 
 func main() {
+
     // 1. Parse cmd line flags
 	cfg, ok := argparse()
 	if !ok {
 		return
 	}
-	
+
 	// 2. Read Input File
 	bstDatasets := readInputFile(cfg.inputFile)
 
-	// Keep track of the root node for each Tree ID to compare later.
-	treeRoots := make(map[int]*Node)
-	hashTable := make(map[int][]int)
-
-	// 3. Parallel Hash Computation
-	startTime := time.Now()
-
-	var wg sync.WaitGroup
-	var mu sync.Mutex
-
-	// Sequential Baseline
-	if cfg.hashWorkers == 1 {
-		// Loop through each dataset to build BSTs and generate hashes
-		for id, values := range bstDatasets {
-			var root *Node
-			
-			// Insert each value into the BST in order.
-			for _, val := range values {
-				root = Insert(root, val)
-			}
-			// Save root reference by ID
-			treeRoots[id] = root
-			// Generate hash using in-order traversal.
-			treeHash := generateHash(root)
-			// Store the tree ID under its corresponding hash.
-			hashTable[treeHash] = append(hashTable[treeHash], id)
-		}
-	} else {
-		// Concurrent hashing with multiple hash-workers
-		for w := 0; w < cfg.hashWorkers; w++ {
-			wg.Add(1)
-			go func(workerID int) {
-				defer wg.Done()
-				// Each worker processes trees assigned to it using stride distribution
-				for i := workerID; i < len(bstDatasets); i += cfg.hashWorkers {
-					values := bstDatasets[i]
-					var root *Node
-					for _, val := range values {
-						root = Insert(root, val)
-					}
-
-					hash := generateHash(root)
-
-					// Safely update shared maps using a mutex lock
-					mu.Lock()
-					treeRoots[i] = root
-					hashTable[hash] = append(hashTable[hash], i)
-					mu.Unlock()
-				}
-			}(w)
-		}
-		// Synchronize: wait for all hash-workers to finish
-		wg.Wait()
-	}
-
-
-	// Measure elapsed time strictly after synchronization
-	hashElapsed := time.Since(startTime).Seconds()
-	fmt.Printf("hashTime: %.6f\n", hashElapsed)
-
-	// If data-workers were not specified stop here
-	if cfg.dataWorkers == 0 {
-		return
-	}
+	// 3. Run the concurrent hashing and data pipeline
+	RunPipeline(cfg, bstDatasets)
 
 	// 4. Equivalence verification result
 	// equivalentResult(hashTable, treeRoots)
