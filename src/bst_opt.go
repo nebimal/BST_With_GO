@@ -46,16 +46,21 @@ func generateHash(root *Node) (int) {
 
 // AreIdentical recursively checks if two BST roots have the exact same structure and values
 func areIdentical(a *Node, b *Node) bool {
-	// If both nodes are null, we've reached the end of matching branches successfully
-	if a == nil && b == nil {
-		return true
-	}
-	// If one is nil and the other isn't, they don't match
-	if a == nil || b == nil {
-		return false
-	}
-	// Check if current values match, then recursively check both left and right subtrees
-	return a.val == b.val &&
-		areIdentical(a.left, b.left) &&
-		areIdentical(a.right, b.right)
+    var valuesA []int
+    var valuesB []int
+
+    Transverse(a, &valuesA)
+    Transverse(b, &valuesB)
+
+    if len(valuesA) != len(valuesB) {
+        return false
+    }
+
+    for i := range valuesA {
+        if valuesA[i] != valuesB[i] {
+            return false
+        }
+    }
+
+    return true
 }

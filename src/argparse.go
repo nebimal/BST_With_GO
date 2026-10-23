@@ -21,7 +21,7 @@ func argparse() (Config, bool) {
     inputPtr := flag.String("input", "", "input file path")
     flag.Parse()
 
-    if *compPtr == 0 || *inputPtr == "" {
+    if  *hashPtr == 0 || *inputPtr == "" {
         fmt.Println("Usage:")
         fmt.Println("-hash-workers=<number of hash workers to hash BSTs> <optional>")
         fmt.Println("-data-workers=<number of workers to update the map> <optional>")
